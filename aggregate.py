@@ -1,5 +1,6 @@
 import pandas as pd
 import matplotlib.pyplot as plt
+import seaborn as sns
 
 df = pd.read_csv("data/clean_sales.csv")
 df["order_date"] = pd.to_datetime(df["order_date"])
@@ -10,7 +11,12 @@ region_revenue = df.groupby("region")["revenue"].sum().reset_index()
 region_revenue = region_revenue.sort_values("revenue", ascending=False)
 
 plt.figure(figsize=(10, 6))
-plt.bar(region_revenue["region"], region_revenue["revenue"], color="steelblue")
+# Exercise 5: Seaborn version of Q1
+# Seaborn provides a cleaner default appearance and allows
+# column names to be passed directly from the DataFrame.
+
+sns.set_theme(style="whitegrid")
+sns.barplot(data=region_revenue, x="region", y="revenue", color="steelblue")
 plt.title("Total Revenue by Region")
 plt.xlabel("Region")
 plt.ylabel("Total Revenue ($)")
@@ -91,3 +97,39 @@ plt.close()
 
 print("\nRevenue by product category:")
 print(category_revenue)
+
+# Q6: Regional order count and average order value
+
+region_summary = df.groupby("region").agg(
+    total_revenue=("revenue", "sum"),
+    order_count=("order_id", "count")
+)
+
+region_summary["average_order_value"] = (
+    region_summary["total_revenue"] / region_summary["order_count"]
+)
+print("\nRegional summary:")
+print(region_summary.round(2))
+
+print("\nRegion with most orders:")
+print(region_summary["order_count"].idxmax())
+
+print("\nRegion with highest average order value:")
+print(region_summary["average_order_value"].idxmax())
+
+# Q6: South had the most orders at 1,465. North had the highest average order value at $423.57.
+
+#assessment
+# 1. 
+# The four charts are easy to understand because they have clear titles, labeled axes, and appropriate chart types. 
+# One improvement would be adding dollar amounts directly to the bars to make comparisons easier.
+
+# 2.
+# South generated $577,070.57 in revenue, which was 28.91% above the average regional revenue.
+# December generated $195,214.59 in revenue, which was 30.30% above the monthly average.
+# The average order value was $388.70, which was 171.82%
+# higher than the median of $143.00, showing that large orders pulled the average upward.
+
+# 3. 
+# The most difficult part was deciding which chart types best represented the data and interpreting the results.
+# This lab helped me understand how to turn raw sales data into useful information for business decisions.
